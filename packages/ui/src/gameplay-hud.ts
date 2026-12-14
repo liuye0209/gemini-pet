@@ -5,7 +5,6 @@ import type {
   PetStatsView,
   PhysicsMode,
   SnackKind,
-  VoiceLangMode,
 } from '@gemini-pet/core';
 import { affinityRankTitle, UI_ICONS } from './icons.js';
 
@@ -153,7 +152,6 @@ export interface GameplayHudActions {
   getSensingEnabled(): boolean;
   getDnd(): boolean;
   getVolume?(): number;
-  getVoiceLang?(): VoiceLangMode;
   getAlwaysOnTop(): boolean;
   getHoverPanelEnabled?(): boolean;
   getLaserActive(): boolean;
@@ -173,7 +171,6 @@ export interface GameplayHudActions {
   onToggleSensing(): void;
   onToggleDnd(): void;
   onSelectVolume?(volume: number): void;
-  onSelectVoiceLang?(lang: VoiceLangMode): void;
   onTestAudio?(): void;
   onToggleAlwaysOnTop(): void;
   onToggleHoverPanel?(): void;
@@ -985,22 +982,6 @@ export class GameplayHudCard {
         this.actions.onSelectOpacity(Math.max(0.35, Math.min(1, val / 100)));
       }),
     );
-
-    if (this.actions.getVoiceLang && this.actions.onSelectVoiceLang) {
-      body.appendChild(this.makeSubhead('语音语言'));
-      const voiceSeg = this.buildSegmentGroup<VoiceLangMode>(
-        [
-          { value: 'random', label: '三语随机' },
-          { value: 'zh', label: '中文' },
-          { value: 'ja', label: '日语' },
-          { value: 'en', label: '英语' },
-        ],
-        this.actions.getVoiceLang(),
-        (lang) => this.actions.onSelectVoiceLang?.(lang),
-      );
-      voiceSeg.classList.add('gp-seg-full', 'gp-seg-compact');
-      body.appendChild(voiceSeg);
-    }
 
     body.appendChild(this.makeSubhead('视觉与窗口控制'));
     body.append(

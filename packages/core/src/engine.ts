@@ -195,7 +195,7 @@ export class GeminiPetEngine {
     const saved = this.loadPrefs();
     const rawOpacity = opts.initialConfig?.opacity ?? saved.opacity ?? 1;
     const initialOpacity = Number.isFinite(rawOpacity) ? Math.max(0.35, Math.min(1, rawOpacity)) : 1;
-    const rawVoiceLang = opts.initialConfig?.voiceLang ?? saved.voiceLang ?? 'ja';
+    const rawVoiceLang: unknown = opts.initialConfig?.voiceLang ?? saved.voiceLang ?? 'ja';
     const initialVoiceLang: VoiceLangMode = normalizeVoiceLangMode(rawVoiceLang);
     this.config = {
       petName: opts.initialConfig?.petName ?? saved.petName ?? opts.pack.manifest.name ?? 'Gemini',
@@ -582,7 +582,7 @@ export class GeminiPetEngine {
     this.savePrefs();
   }
 
-  setVoiceLang(mode: VoiceLangMode): void {
+  setVoiceLang(mode: unknown = 'ja'): void {
     const normalized: VoiceLangMode = normalizeVoiceLangMode(mode);
     this.config.voiceLang = normalized;
     this.audio.setVoiceLang(normalized);

@@ -10,7 +10,7 @@ A lightweight macOS desktop companion pet built with Tauri v2, TypeScript, and t
 
 - **Direct Right-Click Starry-Night Control Panel**: Backed by native input hooks, right-clicking the pet brings up the persistent starry-night HUD even when the overlay window is unfocused—no click-through dead zones and no stray desktop context menu leaks.
 - **Anime-Style Turn Motion Trails & Edge Parkour**: 3/4 walk-cycle Retina sprite sheets paired with horizontal turn afterimages, edge parkour rebounds, and screen-border peeking behaviors.
-- **VOICEVOX Anime Girl Voices + 2D Anime SFX Mastering**: Japanese character lines voiced with `VOICEVOX:雨晴はう`, mixed with Python-synthesized 2D anime sound effects and mastered via `ffmpeg`.
+- **Curated VOICEVOX Japanese Girl Voice + 2D Anime SFX Mastering**: Locked to a single curated set of Japanese character lines voiced with `VOICEVOX:雨晴はう`, mixed with Python-synthesized 2D anime sound effects and mastered via `ffmpeg`, with redundant voice clips pruned.
 - **Silent When Hidden**: Hiding the pet suspends hit-testing and interaction triggers cleanly, preventing ghost petting or accidental audio playback.
 - **Minimal Idle Footprint**: Engineered for low background CPU and memory usage on transparent always-on-top overlays.
 
@@ -18,7 +18,7 @@ A lightweight macOS desktop companion pet built with Tauri v2, TypeScript, and t
 
 Measured at idle on macOS Apple Silicon:
 
-| Metric | Before | Current (`v2.1.1`) |
+| Metric | Before | Current (`v2.1.2`) |
 | :--- | :--- | :--- |
 | Idle CPU | ~5.7% | **1.5% – 2.1%** |
 | Private Memory Footprint | — | **~28 MB** |
@@ -28,7 +28,7 @@ Measured at idle on macOS Apple Silicon:
 
 > **Platform Support**: Currently supports **macOS Apple Silicon (M1 / M2 / M3 / M4, `aarch64-apple-darwin`)** only.
 
-1. Download the `v2.1.1` release archive from [GitHub Releases](https://github.com/liuye0209/gemini-pet/releases).
+1. Download the `v2.1.2` release archive from [GitHub Releases](https://github.com/liuye0209/gemini-pet/releases).
 2. Extract and drag `Gemini Pet.app` into `/Applications`.
 3. Because the bundle uses Ad-hoc signing, remove the macOS quarantine attribute before launching for the first time:
 

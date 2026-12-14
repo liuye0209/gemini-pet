@@ -240,7 +240,6 @@ async function bootstrapDesktop(): Promise<void> {
     getSensingEnabled: () => engine.currentConfig.sensingEnabled,
     getDnd: () => engine.currentConfig.dnd,
     getVolume: () => engine.currentConfig.volume,
-    getVoiceLang: () => engine.currentConfig.voiceLang,
     getAlwaysOnTop: () => engine.currentConfig.alwaysOnTop,
     getHoverPanelEnabled: () => engine.currentConfig.hoverPanelEnabled,
     getLaserActive: () => engine.toys.laser.active,
@@ -287,10 +286,6 @@ async function bootstrapDesktop(): Promise<void> {
     onSelectVolume: (volume) => {
       engine.unlockAudio();
       engine.setVolume(volume);
-    },
-    onSelectVoiceLang: (lang) => {
-      engine.unlockAudio();
-      engine.setVoiceLang(lang);
     },
     onTestAudio: () => {
       void engine.testAudio().then(() => hud.refresh());

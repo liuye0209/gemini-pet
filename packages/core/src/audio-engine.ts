@@ -1,17 +1,16 @@
 import type { VoiceActionId, VoiceLang, VoiceLangMode } from './types.js';
 
-export const VOICE_LANGS: readonly VoiceLang[] = ['zh', 'ja', 'en'];
+export const VOICE_LANGS: readonly VoiceLang[] = ['ja'];
 
-export function normalizeVoiceLangMode(mode: unknown): VoiceLangMode {
-  return mode === 'zh' || mode === 'ja' || mode === 'en' || mode === 'random' ? mode : 'ja';
+export function normalizeVoiceLangMode(_mode?: unknown): VoiceLangMode {
+  return 'ja';
 }
 
 export function parseVoiceClipLang(key: string): VoiceLang | null {
-  const m = /^voice_.+_(zh|ja|en)$/.exec(key);
-  return m ? (m[1] as VoiceLang) : null;
+  return /^voice_.+_ja$/.test(key) ? 'ja' : null;
 }
 
-export function voiceClipKey(action: VoiceActionId, lang: VoiceLang): string {
+export function voiceClipKey(action: VoiceActionId, lang: VoiceLang = 'ja'): string {
   return `voice_${action}_${lang}`;
 }
 
@@ -20,8 +19,8 @@ export interface PetAudioOptions {
   muted?: boolean;
   /** Master volume 0..1 (default 0.75). */
   volume?: number;
-  /** Voice selection mode (default 'ja' for VOICEVOX anime girl voices). */
-  voiceLang?: VoiceLangMode;
+  /** Voice language (locked to 'ja'; legacy values like 'zh'/'en'/'random' safely fall back to 'ja'). */
+  voiceLang?: unknown;
   /** Auto-suspend AudioContext after idle silence so CoreAudio uses 0% idle CPU. */
   idleSuspendMs?: number;
 }
@@ -71,7 +70,6 @@ export class PetAudioEngine {
   private _muted: boolean;
   private _volume: number;
   private _voiceLang: VoiceLangMode;
-  private randomVoiceCursor = 0;
   private lastAnyPlayAt = 0;
   private playSeq = 0;
 
@@ -95,19 +93,13 @@ export class PetAudioEngine {
     return this._voiceLang;
   }
 
-  setVoiceLang(mode: VoiceLangMode): void {
-    const normalized = normalizeVoiceLangMode(mode);
-    if (this._voiceLang === normalized) return;
-    this._voiceLang = normalized;
-    // Cancel any active playback or in-flight decode from the previous language immediately
-    this.playSeq += 1;
-    this.stopActiveVoice();
+  setVoiceLang(mode: unknown): void {
+    this._voiceLang = normalizeVoiceLangMode(mode);
   }
 
   /**
-   * Play a trilingual cute-girl action voice clip (`voice_<action>_<zh|ja|en>`).
-   * - Fixed modes (`zh` / `ja` / `en`) are strictly isolated to their own pool with ZERO cross-language fallback.
-   * - `'random'` mode rotates cleanly across `zh -> ja -> en` on each played trigger.
+   * Play the curated Japanese anime voice clip (`voice_<action>_ja`), or fall back to
+   * a non-verbal pose SFX clip (`<action>`) when no voice line is mapped for that action.
    * Respects mute, master volume, and cooldowns identically to `play()`.
    */
   async playVoice(action: VoiceActionId, opts: PlaySoundOptions = {}): Promise<VoiceLang | 'sfx' | null> {
@@ -124,38 +116,18 @@ export class PetAudioEngine {
       if (now - this.lastAnyPlayAt < 180) return null;
     }
 
-    const mode = this._voiceLang;
-    // Strict pool isolation: fixed modes only ever look at their own language (never fall back to 'en').
-    const candidates: VoiceLang[] =
-      mode === 'random'
-        ? VOICE_LANGS.map((_, i) => VOICE_LANGS[(this.randomVoiceCursor + i) % VOICE_LANGS.length]!)
-        : [mode];
-    let chosenLang: VoiceLang | null = null;
-    let chosenKey: string | null = null;
-    for (const lang of candidates) {
-      const key = voiceClipKey(action, lang);
-      if (this.urls.has(key)) {
-        chosenLang = lang;
-        chosenKey = key;
-        break;
-      }
-    }
-
-    if (!chosenLang || !chosenKey) {
-      // Language-neutral non-verbal SFX (pose sound, no `voice_` prefix) is safe in every language mode
-      if (!this.urls.has(action)) return null;
+    const jaKey = voiceClipKey(action, 'ja');
+    if (this.urls.has(jaKey)) {
       this.lastPlayedAt.set(cooldownKey, now);
-      const sfxOk = await this.play(action, { ...opts, bypassCooldown: true });
-      return sfxOk ? 'sfx' : null;
+      const ok = await this.play(jaKey, { ...opts, bypassCooldown: true });
+      return ok ? 'ja' : null;
     }
 
+    // Non-verbal pose SFX (no `voice_` prefix)
+    if (!this.urls.has(action)) return null;
     this.lastPlayedAt.set(cooldownKey, now);
-    const ok = await this.play(chosenKey, { ...opts, bypassCooldown: true });
-    if (ok && mode === 'random') {
-      // Advance only after a real playback so a superseded clip never silently skips a language
-      this.randomVoiceCursor = (VOICE_LANGS.indexOf(chosenLang) + 1) % VOICE_LANGS.length;
-    }
-    return ok ? chosenLang : null;
+    const sfxOk = await this.play(action, { ...opts, bypassCooldown: true });
+    return sfxOk ? 'sfx' : null;
   }
 
   get availableKeys(): string[] {
@@ -223,11 +195,8 @@ export class PetAudioEngine {
     }
 
     const clipLang = parseVoiceClipLang(key);
-    // A `voice_*` key without a valid zh/ja/en suffix can never bypass language isolation
-    if (key.startsWith('voice_') && !clipLang) {
-      return false;
-    }
-    if (clipLang && this._voiceLang !== 'random' && this._voiceLang !== clipLang) {
+    // Only curated Japanese (`voice_*_ja`) and non-verbal SFX keys are allowed
+    if (key.startsWith('voice_') && clipLang !== 'ja') {
       return false;
     }
 
@@ -259,11 +228,10 @@ export class PetAudioEngine {
       }
 
       const buf = await this.decodeClip(url, ctx);
-      // Bail if muted, language switched, superseded by newer clip, or disposed while decoding
+      // Bail if muted, superseded by newer clip, or disposed while decoding
       if (
         seq !== this.playSeq ||
         (this._muted && !opts.force) ||
-        (clipLang && this._voiceLang !== 'random' && this._voiceLang !== clipLang) ||
         !this.ctx ||
         !this.masterGain
       ) {
@@ -295,11 +263,7 @@ export class PetAudioEngine {
     }
 
     // Fallback to HTMLAudioElement if Web Audio is unavailable or failed to decode
-    if (
-      seq !== this.playSeq ||
-      (this._muted && !opts.force) ||
-      (clipLang && this._voiceLang !== 'random' && this._voiceLang !== clipLang)
-    ) {
+    if (seq !== this.playSeq || (this._muted && !opts.force)) {
       return false;
     }
     return this.playHtmlAudioFallback(url, volScale);

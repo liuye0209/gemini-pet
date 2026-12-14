@@ -5,6 +5,13 @@ All notable changes to **Gemini Pet** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.2] - 2026-12-14
+
+### Changed
+- 精简角色包语音资产：移除 8 条旧中文语音文件（`*_zh.mp3`）及 `packs/gemini-cat/pet.json` 对应条目，仅保留 9 条已验收 `VOICEVOX:雨晴はう` 日系少女音与全套非人声 2D 动漫 SFX。
+- 简化音频路由并统一锁定为精选日系少女音（`ja`），去除跨语种轮换与切换分支；兼容旧版 `LocalStorage` 缓存（`zh` / `en` / `random` 自动回落为 `ja`），升级后无报错、无静音。
+- 精简星夜控制面板（HUD）「外观偏好」页签，移除不再需要的语音语种选择器，保留音量滑块、试听、静音开关及其他全部控件。
+
 ## [2.1.1] - 2026-12-14
 
 ### Fixed

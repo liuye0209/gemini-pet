@@ -25,7 +25,7 @@ describe('surgery regressions: run velocity ownership', () => {
   });
 });
 
-describe('surgery regressions: trilingual voice isolation', () => {
+describe('surgery regressions: curated Japanese voice lock & legacy voiceLang compatibility', () => {
   const fetched: string[] = [];
   let prevAC: unknown;
   let prevFetch: typeof fetch;
@@ -67,39 +67,24 @@ describe('surgery regressions: trilingual voice isolation', () => {
       ['pet_happy', '/a/pet_happy.m4a'],
     ]);
 
-  it('fixed zh / ja / en modes play 100% their own language only', async () => {
-    for (const lang of ['zh', 'ja', 'en'] as const) {
+  it('normalizes legacy voiceLang values (zh/en/random/undefined/invalid) to ja and plays ja clips only', async () => {
+    for (const legacy of ['zh', 'en', 'random', 'ja', undefined, 'invalid'] as const) {
+      expect(normalizeVoiceLangMode(legacy)).toBe('ja');
       fetched.length = 0;
-      const audio = new PetAudioEngine(urls(), { volume: 0.8, voiceLang: lang, idleSuspendMs: 0 });
-      for (let i = 0; i < 5; i++) {
-        expect(await audio.playVoice('laser', { bypassCooldown: true })).toBe(lang);
+      const audio = new PetAudioEngine(urls(), { volume: 0.8, voiceLang: legacy, idleSuspendMs: 0 });
+      expect(audio.voiceLang).toBe('ja');
+      for (let i = 0; i < 3; i++) {
+        expect(await audio.playVoice('laser', { bypassCooldown: true })).toBe('ja');
       }
-      expect(fetched.every((u) => u === `/v/laser_${lang}.mp3`)).toBe(true);
-      for (const other of ['zh', 'ja', 'en'].filter((l) => l !== lang)) {
-        expect(await audio.play(`voice_laser_${other}`, { bypassCooldown: true })).toBe(false);
-      }
+      expect(fetched).toEqual(['/v/laser_ja.mp3']);
+      expect(await audio.play('voice_laser_zh', { bypassCooldown: true })).toBe(false);
+      expect(await audio.play('voice_laser_en', { bypassCooldown: true })).toBe(false);
+      expect(await audio.play('voice_laser', { bypassCooldown: true })).toBe(false);
       audio.dispose();
     }
   });
 
-  it('untagged voice_* keys can never bypass isolation', async () => {
-    const audio = new PetAudioEngine(urls(), { volume: 0.8, voiceLang: 'zh', idleSuspendMs: 0 });
-    expect(await audio.play('voice_laser', { bypassCooldown: true })).toBe(false);
-    audio.setVoiceLang('random');
-    expect(await audio.play('voice_laser', { bypassCooldown: true })).toBe(false);
-    expect(fetched).not.toContain('/v/laser_untagged.mp3');
-    audio.dispose();
-  });
-
-  it('random mode truly covers all three languages', async () => {
-    const audio = new PetAudioEngine(urls(), { volume: 0.8, voiceLang: 'random', idleSuspendMs: 0 });
-    const seen = new Set<string | null>();
-    for (let i = 0; i < 3; i++) seen.add(await audio.playVoice('laser', { bypassCooldown: true }));
-    expect(seen).toEqual(new Set(['zh', 'ja', 'en']));
-    audio.dispose();
-  });
-
-  it('pose voice actions (眯眼撒娇) route through playVoice with neutral SFX only, never another language', async () => {
+  it('pose SFX actions (眯眼撒娇) route through playVoice as neutral sfx and return null when missing', async () => {
     const audio = new PetAudioEngine(urls(), { volume: 0.8, voiceLang: 'en', idleSuspendMs: 0 });
     expect(await audio.playVoice('pet_happy', { bypassCooldown: true })).toBe('sfx');
     expect(await audio.playVoice('doze', { bypassCooldown: true })).toBeNull();
@@ -107,28 +92,85 @@ describe('surgery regressions: trilingual voice isolation', () => {
     audio.dispose();
   });
 
-  it('defaults voiceLang to ja out of the box and isolates missing en clips without cross-language fallback', async () => {
-    expect(normalizeVoiceLangMode(undefined)).toBe('ja');
-    expect(normalizeVoiceLangMode('invalid')).toBe('ja');
+  it('safely falls back legacy LocalStorage voiceLang (zh/en/random) to ja in GeminiPetEngine without muting', () => {
+    const g = globalThis as Record<string, unknown>;
+    const savedGlobals: Record<string, unknown> = {
+      window: g.window,
+      document: g.document,
+      requestAnimationFrame: g.requestAnimationFrame,
+      cancelAnimationFrame: g.cancelAnimationFrame,
+    };
 
-    const jaAndZhOnly = new Map<string, string>([
-      ['voice_laser_zh', '/v/laser_zh.mp3'],
-      ['voice_laser_ja', '/v/laser_ja.mp3'],
-      ['pet_happy', '/a/pet_happy.m4a'],
-    ]);
-    const audio = new PetAudioEngine(jaAndZhOnly, { volume: 0.8, idleSuspendMs: 0 });
-    expect(audio.voiceLang).toBe('ja');
-    expect(await audio.playVoice('laser', { bypassCooldown: true })).toBe('ja');
-    expect(fetched).toEqual(['/v/laser_ja.mp3']);
+    const ctx2d = new Proxy(
+      {},
+      {
+        get: (_target, prop) => (prop === 'canvas' ? mockCanvas : vi.fn()),
+      },
+    );
+    const mockCanvas = {
+      width: 800,
+      height: 600,
+      style: {} as Record<string, string>,
+      getContext: vi.fn(() => ctx2d),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600, right: 800, bottom: 600 }),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      setPointerCapture: vi.fn(),
+      releasePointerCapture: vi.fn(),
+    } as unknown as HTMLCanvasElement;
 
-    // Switching to 'en' with no *_en files never leaks zh or ja clips
-    audio.setVoiceLang('en');
-    expect(await audio.playVoice('laser', { bypassCooldown: true })).toBeNull();
-    expect(fetched).toEqual(['/v/laser_ja.mp3']);
-    audio.dispose();
+    const packDir = path.resolve(import.meta.dirname, '../../../packs/gemini-cat');
+    const manifest = JSON.parse(fs.readFileSync(path.join(packDir, 'pet.json'), 'utf-8'));
+
+    try {
+      for (const legacyLang of ['zh', 'en', 'random']) {
+        const storage = new Map<string, string>([
+          ['gemini-pet:v2:prefs', JSON.stringify({ voiceLang: legacyLang, volume: 0.8, dnd: false })],
+        ]);
+        g.window = {
+          innerWidth: 800,
+          innerHeight: 600,
+          devicePixelRatio: 1,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          matchMedia: () => ({ matches: false }),
+          localStorage: {
+            getItem: (k: string) => storage.get(k) ?? null,
+            setItem: (k: string, v: string) => storage.set(k, v),
+          },
+        };
+        g.document = { hidden: false, addEventListener: vi.fn(), removeEventListener: vi.fn() };
+        g.requestAnimationFrame = vi.fn(() => 1);
+        g.cancelAnimationFrame = vi.fn();
+
+        const engine = new GeminiPetEngine({
+          canvas: mockCanvas,
+          pack: {
+            manifest,
+            baseUrl: '/packs/gemini-cat',
+            poseAssets: new Map(),
+            expressionUrls: new Map(),
+            audioUrls: new Map([
+              ['voice_laser_ja', '/v/laser_ja.mp3'],
+              ['pet_happy', '/a/pet_happy.m4a'],
+            ]),
+            dispose: () => {},
+          },
+        });
+        expect(engine.currentConfig.voiceLang).toBe('ja');
+        expect(engine.currentConfig.dnd).toBe(false);
+        expect(engine.currentConfig.volume).toBe(0.8);
+        engine.destroy();
+      }
+    } finally {
+      for (const [key, val] of Object.entries(savedGlobals)) {
+        if (val === undefined) delete g[key];
+        else g[key] = val;
+      }
+    }
   });
 
-  it('gemini-cat audio manifest includes all Route A Japanese anime clips + pet_happy and zero legacy *_en.mp3 files', () => {
+  it('gemini-cat audio manifest keeps all 9 curated VOICEVOX/cute clips + pure SFX and has 0 deleted zh/en references or orphan files', () => {
     const packDir = path.resolve(import.meta.dirname, '../../../packs/gemini-cat');
     const manifest = JSON.parse(fs.readFileSync(path.join(packDir, 'pet.json'), 'utf-8')) as {
       audio: Record<string, string>;
@@ -146,17 +188,38 @@ describe('surgery regressions: trilingual voice isolation', () => {
     for (const action of requiredJaActions) {
       const key = `voice_${action}_ja`;
       expect(manifest.audio[key]).toBe(`audio/voice/${action}_ja.mp3`);
+      expect(manifest.audio[`voice_${action}_zh`]).toBeUndefined();
       expect(manifest.audio[`voice_${action}_en`]).toBeUndefined();
       const abs = path.join(packDir, manifest.audio[key]!);
       expect(fs.existsSync(abs)).toBe(true);
       expect(fs.statSync(abs).size).toBeGreaterThan(4000);
     }
-    for (const poseKey of ['pet_happy', 'doze', 'dizzy', 'jump_excited']) {
+    const requiredSfx = ['idle_sit', 'drag', 'pet_happy', 'doze', 'jump_excited', 'dizzy', 'stretch'];
+    for (const poseKey of requiredSfx) {
       expect(manifest.audio[poseKey]).toBe(`audio/${poseKey}.m4a`);
       expect(fs.statSync(path.join(packDir, manifest.audio[poseKey]!)).size).toBeGreaterThan(4000);
     }
-    const voiceFiles = fs.readdirSync(path.join(packDir, 'audio/voice'));
-    expect(voiceFiles.filter((f) => f.endsWith('_en.mp3'))).toEqual([]);
+
+    // Zero legacy zh/en keys in manifest
+    const legacyKeys = Object.keys(manifest.audio).filter((k) => /_(zh|en)$/.test(k));
+    expect(legacyKeys).toEqual([]);
+
+    // Zero legacy zh/en files on disk and zero unreferenced orphan audio files
+    const voiceFiles = fs.readdirSync(path.join(packDir, 'audio/voice')).sort();
+    expect(voiceFiles.filter((f) => f.endsWith('_zh.mp3') || f.endsWith('_en.mp3'))).toEqual([]);
+    expect(voiceFiles).toEqual(requiredJaActions.map((a) => `${a}_ja.mp3`).sort());
+
+    const rootAudioFiles = fs
+      .readdirSync(path.join(packDir, 'audio'))
+      .filter((f) => fs.statSync(path.join(packDir, 'audio', f)).isFile())
+      .sort();
+    const manifestPaths = new Set(Object.values(manifest.audio));
+    for (const f of rootAudioFiles) {
+      expect(manifestPaths.has(`audio/${f}`)).toBe(true);
+    }
+    for (const f of voiceFiles) {
+      expect(manifestPaths.has(`audio/voice/${f}`)).toBe(true);
+    }
   });
 });
 

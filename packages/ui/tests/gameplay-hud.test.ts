@@ -236,9 +236,7 @@ describe('GameplayHudCard v2.1 persistent right-click toggle & IME state lifecyc
       const onFeed = vi.fn();
       const onRequestFocus = vi.fn();
       const onSelectVolume = vi.fn();
-      const onSelectVoiceLang = vi.fn();
       const onTestAudio = vi.fn();
-      let voiceLang: 'random' | 'zh' | 'ja' | 'en' = 'random';
       const onRename = vi.fn((next: string) => {
         petName = next;
       });
@@ -264,7 +262,6 @@ describe('GameplayHudCard v2.1 persistent right-click toggle & IME state lifecyc
         getSensingEnabled: () => true,
         getDnd: () => false,
         getVolume: () => 0.75,
-        getVoiceLang: () => voiceLang,
         getAlwaysOnTop: () => true,
         getHoverPanelEnabled: () => false,
         getLaserActive: () => false,
@@ -284,10 +281,6 @@ describe('GameplayHudCard v2.1 persistent right-click toggle & IME state lifecyc
         onToggleSensing: vi.fn(),
         onToggleDnd: vi.fn(),
         onSelectVolume,
-        onSelectVoiceLang: (lang) => {
-          voiceLang = lang;
-          onSelectVoiceLang(lang);
-        },
         onTestAudio,
         onToggleAlwaysOnTop: vi.fn(),
         onToggleHoverPanel: vi.fn(),
@@ -330,19 +323,13 @@ describe('GameplayHudCard v2.1 persistent right-click toggle & IME state lifecyc
       expect(onTestAudio).toHaveBeenCalledTimes(1);
       expect(hudEl.querySelectorAll('.gp-toggle-row').some((el) => el.innerHTML.includes('穿透'))).toBe(false);
 
-      // Switching to Style tab enforces >= 30% opacity lower bound and exposes compact 4-way voice language selector
+      // Switching to Style tab enforces >= 30% opacity lower bound and removes obsolete voice language selector
       hudEl.querySelectorAll('.gp-seg-btn')[2]!.dispatch('click');
       const sliders = hudEl.querySelectorAll('.gp-range-slider');
       const opacitySlider = sliders[1]!;
       expect(Number(opacitySlider.min)).toBeGreaterThanOrEqual(30);
-
-      const voiceGroup = hudEl.querySelector('.gp-seg-compact')!;
-      expect(voiceGroup).toBeTruthy();
-      const voiceBtns = voiceGroup.querySelectorAll('.gp-seg-btn');
-      expect(voiceBtns.map((b) => b.textContent)).toEqual(['三语随机', '中文', '日语', '英语']);
-      expect(voiceBtns[0]!.dataset.active).toBe('true');
-      voiceBtns[2]!.dispatch('click');
-      expect(onSelectVoiceLang).toHaveBeenCalledWith('ja');
+      expect(hudEl.querySelector('.gp-seg-compact')).toBeNull();
+      expect(hudEl.querySelectorAll('.gp-subhead').some((el) => el.textContent.includes('语音语言'))).toBe(false);
 
       // Moving the pet while HUD is open must NOT reposition the HUD card
       const leftBeforeRun = hudEl.style.left;
@@ -542,7 +529,6 @@ describe('GameplayHudCard v2.1 persistent right-click toggle & IME state lifecyc
         getSensingEnabled: () => true,
         getDnd: () => false,
         getVolume: () => 0.75,
-        getVoiceLang: () => 'ja',
         getAlwaysOnTop: () => true,
         getHoverPanelEnabled: () => false,
         getLaserActive: () => false,
@@ -562,7 +548,6 @@ describe('GameplayHudCard v2.1 persistent right-click toggle & IME state lifecyc
         onToggleSensing: vi.fn(),
         onToggleDnd: vi.fn(),
         onSelectVolume: vi.fn(),
-        onSelectVoiceLang: vi.fn(),
         onTestAudio: vi.fn(),
         onToggleAlwaysOnTop: vi.fn(),
         onToggleHoverPanel: vi.fn(),

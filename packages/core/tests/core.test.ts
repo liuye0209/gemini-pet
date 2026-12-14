@@ -627,12 +627,12 @@ describe('v2.1 Right-Click Preemption, Physics Equilibrium & On-Demand Canvas Re
 });
 
 describe('packs/gemini-cat validation (Anti-Wing Gate)', () => {
-  it('passes schema v2, all 11 WebP sprite sheets, 5 expressions, and anime voice + SFX clips (no English robot files)', () => {
+  it('passes schema v2, all 11 WebP sprite sheets, 5 expressions, and curated Japanese voice + SFX clips (0 legacy zh/en files)', () => {
     const packDir = path.resolve(import.meta.dirname, '../../../packs/gemini-cat');
     const result = validatePetPack(packDir);
     expect(result.errors).toEqual([]);
     expect(result.valid).toBe(true);
-    expect(result.checkedFiles).toBeGreaterThanOrEqual(42);
+    expect(result.checkedFiles).toBeGreaterThanOrEqual(34);
   });
 });
 
@@ -1095,45 +1095,38 @@ describe('v2.1.1 regressions: drag lock, right-click preemption/dedupe, padded h
         ['voice_laser_zh', '/packs/gemini-cat/audio/voice/laser_zh.mp3'],
         ['voice_laser_ja', '/packs/gemini-cat/audio/voice/laser_ja.mp3'],
         ['voice_laser_en', '/packs/gemini-cat/audio/voice/laser_en.mp3'],
-      ]);
-      const audio = new PetAudioEngine(urls, { muted: false, volume: 0.8, voiceLang: 'random', idleSuspendMs: 0 });
-
-      // Random mode rotates cleanly across zh -> ja -> en -> zh
-      expect(await audio.playVoice('laser', { bypassCooldown: true })).toBe('zh');
-      expect(await audio.playVoice('laser', { bypassCooldown: true })).toBe('ja');
-      expect(await audio.playVoice('laser', { bypassCooldown: true })).toBe('en');
-      expect(await audio.playVoice('laser', { bypassCooldown: true })).toBe('zh');
-      expect(fetchedUrls).toEqual([
-        '/packs/gemini-cat/audio/voice/laser_zh.mp3',
-        '/packs/gemini-cat/audio/voice/laser_ja.mp3',
-        '/packs/gemini-cat/audio/voice/laser_en.mp3',
-      ]);
-
-      // Fixed Japanese mode always returns 'ja' and NEVER falls back to 'en' even when 'ja' clip is missing
-      audio.setVoiceLang('ja');
-      expect(await audio.playVoice('laser', { bypassCooldown: true })).toBe('ja');
-      expect(await audio.playVoice('laser', { bypassCooldown: true })).toBe('ja');
-      expect(await audio.play('voice_laser_en', { bypassCooldown: true })).toBe(false);
-
-      // Fixed Chinese mode strictly isolates to 'zh' and rejects cross-language fallback when missing
-      const enOnlyUrls = new Map<string, string>([
-        ['voice_laser_en', '/packs/gemini-cat/audio/voice/laser_en.mp3'],
-        ['voice_yarn_zh', '/packs/gemini-cat/audio/voice/yarn_zh.mp3'],
         ['voice_yarn_ja', '/packs/gemini-cat/audio/voice/yarn_ja.mp3'],
-        ['voice_yarn_en', '/packs/gemini-cat/audio/voice/yarn_en.mp3'],
       ]);
-      const isolated = new PetAudioEngine(enOnlyUrls, { muted: false, volume: 0.8, voiceLang: 'zh', idleSuspendMs: 0 });
-      const beforeEnOnlyCount = fetchedUrls.length;
-      expect(await isolated.playVoice('laser', { bypassCooldown: true })).toBeNull();
-      expect(fetchedUrls.length).toBe(beforeEnOnlyCount);
-      expect(await isolated.playVoice('yarn', { bypassCooldown: true })).toBe('zh');
-      isolated.setVoiceLang('ja');
-      expect(await isolated.playVoice('laser', { bypassCooldown: true })).toBeNull();
-      expect(await isolated.playVoice('yarn', { bypassCooldown: true })).toBe('ja');
-      isolated.setVoiceLang('en');
-      expect(await isolated.playVoice('laser', { bypassCooldown: true })).toBe('en');
+      // Legacy voiceLang modes ('random' | 'zh' | 'en') safely normalize to 'ja' without muting
+      const audio = new PetAudioEngine(urls, { muted: false, volume: 0.8, voiceLang: 'random', idleSuspendMs: 0 });
+      expect(audio.voiceLang).toBe('ja');
+      expect(await audio.playVoice('laser', { bypassCooldown: true })).toBe('ja');
+      expect(await audio.playVoice('laser', { bypassCooldown: true })).toBe('ja');
+      expect(fetchedUrls).toEqual(['/packs/gemini-cat/audio/voice/laser_ja.mp3']);
 
-      // Mid-decode language switch cancels stale in-flight English playback (zero leak into zh/ja)
+      // Any legacy setVoiceLang call keeps audio locked to 'ja' and blocks removed zh/en keys
+      audio.setVoiceLang('zh');
+      expect(audio.voiceLang).toBe('ja');
+      expect(await audio.playVoice('laser', { bypassCooldown: true })).toBe('ja');
+      audio.setVoiceLang('en');
+      expect(audio.voiceLang).toBe('ja');
+      expect(await audio.play('voice_laser_zh', { bypassCooldown: true })).toBe(false);
+      expect(await audio.play('voice_laser_en', { bypassCooldown: true })).toBe(false);
+      expect(fetchedUrls).toEqual(['/packs/gemini-cat/audio/voice/laser_ja.mp3']);
+
+      // Missing ja clip returns null without falling back to legacy zh/en entries
+      const legacyOnly = new Map<string, string>([
+        ['voice_laser_zh', '/packs/gemini-cat/audio/voice/laser_zh.mp3'],
+        ['voice_laser_en', '/packs/gemini-cat/audio/voice/laser_en.mp3'],
+        ['voice_yarn_ja', '/packs/gemini-cat/audio/voice/yarn_ja.mp3'],
+      ]);
+      const isolated = new PetAudioEngine(legacyOnly, { muted: false, volume: 0.8, voiceLang: 'zh', idleSuspendMs: 0 });
+      const beforeLegacyCount = fetchedUrls.length;
+      expect(await isolated.playVoice('laser', { bypassCooldown: true })).toBeNull();
+      expect(fetchedUrls.length).toBe(beforeLegacyCount);
+      expect(await isolated.playVoice('yarn', { bypassCooldown: true })).toBe('ja');
+
+      // Mid-decode mute cancels stale in-flight playback
       let releaseDecode!: (v: { duration: number }) => void;
       let notifyDecodeStarted!: () => void;
       const decodeStarted = new Promise<void>((r) => {
@@ -1145,11 +1138,14 @@ describe('v2.1.1 regressions: drag lock, right-click preemption/dedupe, padded h
           notifyDecodeStarted();
         }),
       );
-      const pendingEn = isolated.playVoice('yarn', { bypassCooldown: true });
+      const freshClip = new Map<string, string>([['voice_pounce_ja', '/packs/gemini-cat/audio/voice/pounce_ja.mp3']]);
+      const midMute = new PetAudioEngine(freshClip, { muted: false, volume: 0.8, idleSuspendMs: 0 });
+      const pending = midMute.playVoice('pounce', { bypassCooldown: true });
       await decodeStarted;
-      isolated.setVoiceLang('zh');
+      midMute.setMuted(true);
       releaseDecode({ duration: 1.2 });
-      expect(await pendingEn).toBeNull();
+      expect(await pending).toBeNull();
+      midMute.dispose();
       isolated.dispose();
 
       // Muted blocks playback

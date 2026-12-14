@@ -999,7 +999,7 @@ dependencies = [
 
 [[package]]
 name = "gemini-pet-desktop"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "objc2",
  "objc2-app-kit",

@@ -1,6 +1,6 @@
 [package]
 name = "gemini-pet-desktop"
-version = "2.1.1"
+version = "2.1.2"
 description = "Lightweight cross-platform Tauri v2 transparent desktop micro-shell for Gemini Pet"
 authors = ["liuye0209"]
 edition = "2021"

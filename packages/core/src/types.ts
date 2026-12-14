@@ -8,9 +8,9 @@ export type BehaviorMode = 'roam' | 'follow' | 'quiet';
 
 export type PhysicsMode = 'free' | 'gravity';
 
-export type VoiceLang = 'zh' | 'ja' | 'en';
+export type VoiceLang = 'ja';
 
-export type VoiceLangMode = 'random' | VoiceLang;
+export type VoiceLangMode = VoiceLang;
 
 export type VoiceActionId =
   | 'laser'
