@@ -4,8 +4,7 @@
 
 轻量级 macOS 桌面陪伴宠物应用，基于 Tauri v2、TypeScript 与透明 WebP 精灵表构建。
 
-<!-- 演示动图占位：将录制的演示动图保存至 docs/media/demo.gif 后取消下方注释 -->
-<!-- ![Gemini Pet 演示](./docs/media/demo.gif) -->
+![Gemini Pet 演示](./docs/media/demo.gif)
 
 ## 核心特性
 

@@ -4,8 +4,7 @@
 
 A lightweight macOS desktop companion pet built with Tauri v2, TypeScript, and transparent Retina WebP sprite sheets.
 
-<!-- Demo GIF placeholder: save a recorded demo to docs/media/demo.gif and uncomment below -->
-<!-- ![Gemini Pet Demo](./docs/media/demo.gif) -->
+![Gemini Pet Demo](./docs/media/demo.gif)
 
 ## Highlights
 
