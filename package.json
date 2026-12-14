@@ -1,0 +1,24 @@
+{
+  "name": "gemini-pet",
+  "private": true,
+  "version": "2.1.1",
+  "description": "Lightweight, cross-platform, plugin-extensible cyber cat desktop pet.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev:sandbox": "vite --config apps/sandbox/vite.config.ts",
+    "build:sandbox": "vite build --config apps/sandbox/vite.config.ts",
+    "dev:desktop": "corepack pnpm --filter @gemini-pet/desktop tauri dev",
+    "build:desktop": "corepack pnpm --filter @gemini-pet/desktop tauri build",
+    "validate:pack": "tsx scripts/validate-pack.ts packs/gemini-cat",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "vitest": "^2.1.8"
+  }
+}

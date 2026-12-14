@@ -1,0 +1,15 @@
+{
+  "name": "@gemini-pet/sandbox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@gemini-pet/core": "workspace:*",
+    "@gemini-pet/ui": "workspace:*"
+  }
+}

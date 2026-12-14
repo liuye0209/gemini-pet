@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build & bundle outputs
+dist/
+target/
+.vite/
+coverage/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+*.app/
+*.dmg
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS & logs
+.DS_Store
+*.log
+
+# Python & temporary build/audio/sprite artifacts
+__pycache__/
+*.py[cod]
+.tmp/
+tmp/
+*.tmp
+*.bak
+*.wav

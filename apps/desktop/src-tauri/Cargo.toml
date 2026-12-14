@@ -1,0 +1,22 @@
+[package]
+name = "gemini-pet-desktop"
+version = "2.1.1"
+description = "Lightweight cross-platform Tauri v2 transparent desktop micro-shell for Gemini Pet"
+authors = ["liuye0209"]
+edition = "2021"
+
+[lib]
+name = "gemini_pet_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["macos-private-api", "tray-icon"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", features = ["NSApplication", "NSColor", "NSWindow"] }

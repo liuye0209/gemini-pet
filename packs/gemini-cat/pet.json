@@ -1,0 +1,440 @@
+{
+  "$schema": "https://gemini-pet.dev/schemas/pet-pack.v1.json",
+  "schemaVersion": 2,
+  "id": "gemini-cat",
+  "name": "Gemini",
+  "author": "liuye0209",
+  "license": "CC-BY-NC-4.0",
+  "species": "cat",
+  "meta": {
+    "baseWidth": 148,
+    "baseHeight": 148,
+    "defaultScale": 1.0,
+    "themeAccent": "#c4b5fd",
+    "personality": [
+      "soft",
+      "dreamy",
+      "lazy",
+      "tsundere-lite"
+    ]
+  },
+  "hitboxes": {
+    "head": {
+      "x": 0.16,
+      "y": 0.04,
+      "w": 0.68,
+      "h": 0.44
+    },
+    "body": {
+      "x": 0.2,
+      "y": 0.48,
+      "w": 0.54,
+      "h": 0.46
+    },
+    "tail": {
+      "x": 0.72,
+      "y": 0.46,
+      "w": 0.26,
+      "h": 0.42
+    }
+  },
+  "poses": {
+    "idle_sit": {
+      "type": "spritesheet",
+      "src": "sheets/idle_sit.webp",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "cols": 8,
+      "rows": 6,
+      "fps": 12,
+      "frames": 48,
+      "playback": "loop",
+      "naturalFacing": "front",
+      "motion": {
+        "breatheAmp": 0.008,
+        "breatheFreq": 0.42
+      },
+      "qa": {
+        "antiWingStatus": "pass",
+        "sourceRegion": "Flow Veo 3.1 Lite (P0): 待机呼吸、自然眨眼、猫耳轻抖与大尾巴摆动循环",
+        "note": "Anti-Wing Gate 通过：Flow 720p 绿幕序列抽帧合成（48 帧 @ 12fps，288px Retina 单元格，全局脚底锚点对齐，紫发净色去绿边）。"
+      }
+    },
+    "walk": {
+      "type": "spritesheet",
+      "src": "sheets/walk.webp",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "cols": 6,
+      "rows": 4,
+      "fps": 15,
+      "frames": 24,
+      "playback": "loop",
+      "naturalFacing": "right",
+      "motion": {
+        "breatheAmp": 0.008,
+        "breatheFreq": 0.42
+      },
+      "qa": {
+        "antiWingStatus": "pass",
+        "sourceRegion": "Flow Veo 3.1 Lite (P0): 3/4 朝右连贯小跑蹦跳步态循环（左行自动镜像）",
+        "note": "Anti-Wing Gate 通过：Flow 720p 绿幕序列抽帧合成（24 帧 @ 15fps，288px Retina 单元格，全局脚底锚点对齐，紫发净色去绿边）。"
+      }
+    },
+    "drag": {
+      "type": "spritesheet",
+      "src": "sheets/drag.webp",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "cols": 8,
+      "rows": 4,
+      "fps": 14,
+      "frames": 32,
+      "playback": "pingpong",
+      "naturalFacing": "front",
+      "motion": {
+        "breatheAmp": 0.008,
+        "breatheFreq": 0.42
+      },
+      "qa": {
+        "antiWingStatus": "pass",
+        "sourceRegion": "Flow Veo 3.1 Lite (P0): 拎起双脚悬空踢腾与轻晃无缝循环（帧 76–162 无裁切区）",
+        "note": "Anti-Wing Gate 通过：Flow 720p 绿幕序列抽帧合成（32 帧 @ 14fps，288px Retina 单元格，全局脚底锚点对齐，紫发净色去绿边）。"
+      }
+    },
+    "pet_happy": {
+      "type": "spritesheet",
+      "src": "sheets/pet_happy.webp",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "cols": 6,
+      "rows": 6,
+      "fps": 14,
+      "frames": 36,
+      "playback": "loop",
+      "naturalFacing": "front",
+      "motion": {
+        "breatheAmp": 0.008,
+        "breatheFreq": 0.42
+      },
+      "qa": {
+        "antiWingStatus": "pass",
+        "sourceRegion": "Flow Veo 3.1 Lite (P0): 被撸头眯眼甜笑、脸颊微红与大尾巴高频摇摆",
+        "note": "Anti-Wing Gate 通过：Flow 720p 绿幕序列抽帧合成（36 帧 @ 14fps，288px Retina 单元格，全局脚底锚点对齐，紫发净色去绿边）。"
+      },
+      "particles": "heart"
+    },
+    "peek_edge": {
+      "type": "spritesheet",
+      "src": "sheets/peek_edge.webp",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "cols": 8,
+      "rows": 4,
+      "fps": 12,
+      "frames": 32,
+      "playback": "pingpong",
+      "naturalFacing": "front",
+      "motion": {
+        "breatheAmp": 0.004,
+        "breatheFreq": 0.42
+      },
+      "qa": {
+        "antiWingStatus": "pass",
+        "sourceRegion": "Flow Veo 3.1 Lite (P0): 趴边露双爪眨眼左右张望（帧 86–188 纯净无杂物区）",
+        "note": "Anti-Wing Gate 通过：Flow 720p 绿幕序列抽帧合成（32 帧 @ 12fps，288px Retina 单元格，全局脚底锚点对齐，紫发净色去绿边）。"
+      },
+      "edgeAnchor": "bottom"
+    },
+    "doze": {
+      "type": "spritesheet",
+      "src": "sheets/doze.webp",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "cols": 8,
+      "rows": 4,
+      "fps": 10,
+      "frames": 32,
+      "playback": "loop",
+      "naturalFacing": "front",
+      "motion": {
+        "breatheAmp": 0.004,
+        "breatheFreq": 0.42
+      },
+      "qa": {
+        "antiWingStatus": "pass",
+        "sourceRegion": "Flow Veo 3.1 Lite (P0): 蜷缩趴地打盹、缓慢呼吸起伏与梦中耳尖微动",
+        "note": "Anti-Wing Gate 通过：Flow 720p 绿幕序列抽帧合成（32 帧 @ 10fps，288px Retina 单元格，全局脚底锚点对齐，紫发净色去绿边）。"
+      },
+      "particles": "zzz"
+    },
+    "jump_excited": {
+      "type": "spritesheet",
+      "src": "sheets/jump_excited.webp",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "cols": 8,
+      "rows": 4,
+      "fps": 15,
+      "frames": 32,
+      "playback": "once",
+      "naturalFacing": "front",
+      "motion": {
+        "breatheAmp": 0.008,
+        "breatheFreq": 0.42
+      },
+      "qa": {
+        "antiWingStatus": "pass",
+        "sourceRegion": "Flow Veo 3.1 Lite (P1): 蹲伏蓄力 -> 开心跃起 -> 落地缓冲回弹",
+        "note": "Anti-Wing Gate 通过：Flow 720p 绿幕序列抽帧合成（32 帧 @ 15fps，288px Retina 单元格，全局脚底锚点对齐，紫发净色去绿边）。"
+      },
+      "particles": "starlight"
+    },
+    "pounce": {
+      "type": "spritesheet",
+      "src": "sheets/pounce.webp",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "cols": 8,
+      "rows": 4,
+      "fps": 15,
+      "frames": 32,
+      "playback": "once",
+      "naturalFacing": "front",
+      "motion": {
+        "breatheAmp": 0.008,
+        "breatheFreq": 0.42
+      },
+      "qa": {
+        "antiWingStatus": "pass",
+        "sourceRegion": "Flow Veo 3.1 Lite (P1): 压低身子摇尾潜行 -> 猛扑拍抓玩具/接零食",
+        "note": "Anti-Wing Gate 通过：Flow 720p 绿幕序列抽帧合成（32 帧 @ 15fps，288px Retina 单元格，全局脚底锚点对齐，紫发净色去绿边）。"
+      },
+      "particles": "spark"
+    },
+    "dizzy": {
+      "type": "spritesheet",
+      "src": "sheets/dizzy.webp",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "cols": 6,
+      "rows": 6,
+      "fps": 14,
+      "frames": 36,
+      "playback": "once",
+      "naturalFacing": "front",
+      "motion": {
+        "breatheAmp": 0.008,
+        "breatheFreq": 0.42
+      },
+      "qa": {
+        "antiWingStatus": "pass",
+        "sourceRegion": "Flow Veo 3.1 Lite (P1): 被晃晕头晕眼花左右摇晃 -> 揉额头站稳恢复",
+        "note": "Anti-Wing Gate 通过：Flow 720p 绿幕序列抽帧合成（36 帧 @ 14fps，288px Retina 单元格，全局脚底锚点对齐，紫发净色去绿边）。"
+      }
+    },
+    "angry": {
+      "type": "spritesheet",
+      "src": "sheets/angry.webp",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "cols": 8,
+      "rows": 4,
+      "fps": 15,
+      "frames": 32,
+      "playback": "once",
+      "naturalFacing": "front",
+      "motion": {
+        "breatheAmp": 0.008,
+        "breatheFreq": 0.42
+      },
+      "qa": {
+        "antiWingStatus": "pass",
+        "sourceRegion": "Flow Veo 3.1 Lite (P1): 傲娇鼓腮炸毛、尾巴竖起摇摆与双爪快速挥拍抗议（帧 0–96 纯净区）",
+        "note": "Anti-Wing Gate 通过：Flow 720p 绿幕序列抽帧合成（32 帧 @ 15fps，288px Retina 单元格，全局脚底锚点对齐，紫发净色去绿边）。"
+      }
+    },
+    "stretch": {
+      "type": "spritesheet",
+      "src": "sheets/stretch.webp",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "cols": 8,
+      "rows": 4,
+      "fps": 12,
+      "frames": 32,
+      "playback": "once",
+      "naturalFacing": "front",
+      "motion": {
+        "breatheAmp": 0.008,
+        "breatheFreq": 0.42
+      },
+      "qa": {
+        "antiWingStatus": "pass",
+        "sourceRegion": "Flow Veo 3.1 Lite (P1): 慵懒伸大懒腰、张嘴打哈欠与放松回落",
+        "note": "Anti-Wing Gate 通过：Flow 720p 绿幕序列抽帧合成（32 帧 @ 12fps，288px Retina 单元格，全局脚底锚点对齐，紫发净色去绿边）。"
+      }
+    },
+    "hum_sway": {
+      "type": "spritesheet",
+      "src": "sheets/pet_happy.webp",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "cols": 6,
+      "rows": 6,
+      "fps": 14,
+      "frames": 36,
+      "playback": "loop",
+      "naturalFacing": "front",
+      "motion": {
+        "breatheAmp": 0.008,
+        "breatheFreq": 0.42
+      },
+      "qa": {
+        "antiWingStatus": "pass",
+        "sourceRegion": "Flow Veo 3.1 Lite (P0): 被撸头眯眼甜笑、脸颊微红与大尾巴高频摇摆",
+        "note": "Anti-Wing Gate 通过：Flow 720p 绿幕序列抽帧合成（36 帧 @ 14fps，288px Retina 单元格，全局脚底锚点对齐，紫发净色去绿边）。"
+      },
+      "particles": "music"
+    },
+    "cuddle_lean": {
+      "type": "spritesheet",
+      "src": "sheets/pet_happy.webp",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "cols": 6,
+      "rows": 6,
+      "fps": 14,
+      "frames": 36,
+      "playback": "loop",
+      "naturalFacing": "front",
+      "motion": {
+        "breatheAmp": 0.008,
+        "breatheFreq": 0.42
+      },
+      "qa": {
+        "antiWingStatus": "pass",
+        "sourceRegion": "Flow Veo 3.1 Lite (P0): 被撸头眯眼甜笑、脸颊微红与大尾巴高频摇摆",
+        "note": "Anti-Wing Gate 通过：Flow 720p 绿幕序列抽帧合成（36 帧 @ 14fps，288px Retina 单元格，全局脚底锚点对齐，紫发净色去绿边）。"
+      },
+      "particles": "heart"
+    },
+    "stand_front": {
+      "type": "spritesheet",
+      "src": "sheets/idle_sit.webp",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "cols": 8,
+      "rows": 6,
+      "fps": 12,
+      "frames": 48,
+      "playback": "loop",
+      "naturalFacing": "front",
+      "motion": {
+        "breatheAmp": 0.008,
+        "breatheFreq": 0.42
+      },
+      "qa": {
+        "antiWingStatus": "pass",
+        "sourceRegion": "Flow Veo 3.1 Lite (P0): 待机呼吸、自然眨眼、猫耳轻抖与大尾巴摆动循环",
+        "note": "Anti-Wing Gate 通过：Flow 720p 绿幕序列抽帧合成（48 帧 @ 12fps，288px Retina 单元格，全局脚底锚点对齐，紫发净色去绿边）。"
+      }
+    }
+  },
+  "expressions": {
+    "calm": "expressions/calm.webp",
+    "happy": "expressions/happy.webp",
+    "sleepy": "expressions/sleepy.webp",
+    "shocked": "expressions/shocked.webp",
+    "curious": "expressions/curious.webp"
+  },
+  "audio": {
+    "idle_sit": "audio/idle_sit.m4a",
+    "drag": "audio/drag.m4a",
+    "pet_happy": "audio/pet_happy.m4a",
+    "doze": "audio/doze.m4a",
+    "jump_excited": "audio/jump_excited.m4a",
+    "dizzy": "audio/dizzy.m4a",
+    "stretch": "audio/stretch.m4a",
+    "voice_laser_zh": "audio/voice/laser_zh.mp3",
+    "voice_laser_ja": "audio/voice/laser_ja.mp3",
+    "voice_yarn_zh": "audio/voice/yarn_zh.mp3",
+    "voice_yarn_ja": "audio/voice/yarn_ja.mp3",
+    "voice_zoomies_zh": "audio/voice/zoomies_zh.mp3",
+    "voice_zoomies_ja": "audio/voice/zoomies_ja.mp3",
+    "voice_hum_dance_zh": "audio/voice/hum_dance_zh.mp3",
+    "voice_hum_dance_ja": "audio/voice/hum_dance_ja.mp3",
+    "voice_tail_chase_zh": "audio/voice/tail_chase_zh.mp3",
+    "voice_tail_chase_ja": "audio/voice/tail_chase_ja.mp3",
+    "voice_hide_and_seek_zh": "audio/voice/hide_and_seek_zh.mp3",
+    "voice_hide_and_seek_ja": "audio/voice/hide_and_seek_ja.mp3",
+    "voice_pounce_zh": "audio/voice/pounce_zh.mp3",
+    "voice_pounce_ja": "audio/voice/pounce_ja.mp3",
+    "voice_angry_zh": "audio/voice/angry_zh.mp3",
+    "voice_angry_ja": "audio/voice/angry_ja.mp3"
+  },
+  "dialogues": {
+    "tap_head": [
+      "呼噜呼噜…手暖暖的",
+      "再摸一下耳朵也可以哦",
+      "唔…头顶的蝴蝶结不要弄歪啦"
+    ],
+    "tap_body": [
+      "……嗯？你在看我吗？",
+      "轻一点戳啦，星星要掉下来了",
+      "有什么事找 Gemini 呀？"
+    ],
+    "tap_tail": [
+      "尾巴可是敏感区域，不许随便捏！",
+      "唔…尾巴毛都被你揉乱了啦"
+    ],
+    "double_tap": [
+      "抓到一点星光送给你！",
+      "好耶，一起跳一下~"
+    ],
+    "combo_cuddle": [
+      "好啦好啦，分你一半好运气 ♪",
+      "咕噜咕噜…再蹭一会就不干活咯"
+    ],
+    "combo_tsundere": [
+      "够啦够啦，再戳就要咬你鼠标线啦！",
+      "哼，本喵的耐心也是有限度的！"
+    ],
+    "drag_start": [
+      "哇呀！脚离地了！",
+      "拎、拎慢一点呀…"
+    ],
+    "peek_edge": [
+      "嘘——我躲在这里哦，猜猜你找不找得到我？",
+      "偷偷看看你在写什么好玩的…"
+    ]
+  }
+}
