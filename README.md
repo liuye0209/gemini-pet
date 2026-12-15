@@ -2,121 +2,128 @@ English | [简体中文](./README.zh-CN.md)
 
 # Gemini Pet
 
-[![Version](https://img.shields.io/badge/Release-v2.1.2-0F172A?style=flat-square)](https://github.com/liuye0209/gemini-pet/releases)
-[![Platform](https://img.shields.io/badge/macOS-Apple_Silicon-007AFF?style=flat-square&logo=apple&logoColor=white)](https://github.com/liuye0209/gemini-pet/releases)
-[![Stack](https://img.shields.io/badge/Tauri_v2-TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](#architecture--engineering-decisions)
+[![Release](https://img.shields.io/badge/Release-v2.1.2-0F172A?style=flat-square)](https://github.com/liuye0209/gemini-pet/releases/tag/v2.1.2)
+[![Platform](https://img.shields.io/badge/macOS-Apple_Silicon-007AFF?style=flat-square&logo=apple&logoColor=white)](https://github.com/liuye0209/gemini-pet/releases/tag/v2.1.2)
+[![Stack](https://img.shields.io/badge/Tauri_v2-Rust_%2B_TypeScript-3178C6?style=flat-square)](#architecture)
 [![License: MIT](https://img.shields.io/badge/License-MIT-16A34A?style=flat-square)](./LICENSE)
 
-A lightweight macOS desktop companion pet built with **Tauri v2**, **TypeScript**, and transparent Retina WebP sprite sheets, engineered for low idle CPU/memory overhead and responsive unfocused desktop interaction.
+A lightweight macOS Apple Silicon desktop companion built with **Tauri v2**, **Rust**, **TypeScript**, and transparent Retina WebP sprite sheets — engineered for **1.5%–2.1% idle CPU** and reliable unfocused desktop interaction.
 
-## Demo
+## Visual Showcase
 
 ![Gemini Pet Demo](./docs/media/demo.gif)
 
-> **Optional additional screenshots to capture**:
-> - [ ] Unfocused right-click Starry-Night HUD control panel over an active desktop app
-> - [ ] Activity Monitor idle CPU / Private Memory snapshot verifying `v2.1.2` resource footprint
+<!-- Optional visual slots once captured:
+![Starry-Night HUD Overlay](./docs/media/hud-overlay.png)
+![Activity Monitor Idle Footprint](./docs/media/idle-metrics.png)
+-->
 
-## Why & Key Features
+## Problem Solved & Core Features
 
-Transparent always-on-top desktop pets on macOS commonly suffer from click-through dead zones, high idle GPU/CPU drain, or broken input when unfocused. Gemini Pet addresses those issues directly:
+Always-on-top transparent desktop pets on macOS typically break in three ways: click-through dead zones over host windows, unfocused right-clicks leaking native desktop menus, and high background CPU drain from naive polling or heavy webview repaints. Gemini Pet tackles each directly:
 
-- **Unfocused Right-Click Starry-Night HUD**: Native input hooks open the persistent control panel even when the overlay window is unfocused—avoiding click-through dead zones and stray host desktop context menus.
-- **Anime-Style Turn Trails & Edge Parkour**: 3/4 walk-cycle Retina WebP sprite sheets combined with horizontal turn afterimages, screen-border peeking, and edge parkour rebounds.
-- **Curated Voice & SFX Mastering**: Single curated Japanese voice set (`VOICEVOX:雨晴はう`) mixed with Python-synthesized 2D anime SFX and mastered via `ffmpeg`, with redundant voice clips pruned.
-- **Silent When Hidden**: Hiding the pet cleanly suspends hit-testing and interaction triggers, preventing ghost petting or accidental audio playback.
-- **Measured Low Idle Footprint**: Tuned for always-on-top background execution on Apple Silicon:
+- **Unfocused Right-Click Starry-Night HUD**: Native Rust input tracking opens the persistent control panel even when the overlay window is unfocused, preventing click-through dead zones and stray host desktop context menus.
+- **Native macOS Overlay Window Hygiene**: Configures `NSWindow` via `objc2-app-kit` (`NSFloatingWindowLevel`, `CanJoinAllSpaces | Stationary | IgnoresCycle | FullScreenAuxiliary`) so the pet stays steady across Spaces and full-screen apps without shadow artifacts or `Cmd+Tab` clutter.
+- **Retina WebP Sprite Choreography**: 3/4 walk-cycle transparent WebP sprite sheets with horizontal turn afterimages, edge peeking, and screen-border parkour rebounds.
+- **Curated Voice & 2D Anime SFX**: Locked to a single curated Japanese voice set (`VOICEVOX:雨晴はう`) mixed with Python-synthesized 2D anime SFX mastered via `ffmpeg`, with redundant legacy voice tracks pruned.
+- **Silent-When-Hidden Gating**: Hiding the overlay explicitly suspends hit-testing and interaction dispatch instead of merely setting opacity to zero, preventing ghost clicks or accidental audio triggers.
 
-| Metric (macOS Apple Silicon, Idle) | Before | Current (`v2.1.2`) |
+## Performance Highlights
+
+Measured on **macOS Apple Silicon** with the pet idling on the desktop:
+
+| Metric (Idle, macOS Apple Silicon) | Before Optimization | Current (`v2.1.2`) |
 | :--- | :--- | :--- |
-| Idle CPU | ~5.7% | **1.5% – 2.1%** |
+| Idle CPU Usage | ~5.7% | **1.5% – 2.1%** |
 | Private Memory Footprint | — | **~28 MB** |
 | Resident Memory (RSS) | — | **~112 MB** |
 
-## Architecture & Engineering Decisions
+**How the idle CPU drop (5.7% → 1.5%–2.1%) is achieved:**
+1. **4-Tier Adaptive Native Polling (`input_hook.rs`)**: Cursor/hit evaluation scales dynamically in Rust — `8 ms` (~125 Hz) within `180 px` of the pet/HUD or while a mouse button is held, `12 ms` (~83 Hz) during active pointer motion, `50 ms` (~20 Hz) after `>1.0 s` stationary far from the pet, and `250 ms` while hidden.
+2. **Motion-Gated WebView IPC**: `local-cursor-move` events fire only when pointer delta `>= 0.5 px`; window geometry/scale refreshes are throttled to `500 ms` (or dirty flag), and OS idle/typing probes emit at `1 Hz`.
+3. **Zero-IPC Native Click-Through & Asset Pruning**: Click-through toggling and right-click/Ctrl+click HUD wake-up run in Rust without per-tick JS round trips; `v2.1.2` further removed redundant audio routes and 8 legacy voice files.
 
-### Repository Layout
+## Quick Start & Usage
 
-```text
-gemini-pet/
-├── apps/
-│   ├── desktop/          # Tauri v2 macOS desktop app (webview + src-tauri native layer)
-│   └── sandbox/          # Vite browser preview sandbox for fast iteration
-├── packages/
-│   ├── core/             # State machine, physics, audio engine, and behavior choreography
-│   ├── plugin-sdk/       # Plugin extension types and SDK contracts
-│   └── ui/               # Starry-night HUD and interactive UI controls
-├── packs/
-│   └── gemini-cat/       # Default pet pack (WebP sprite sheets, voice clips, pet.json)
-└── scripts/              # Pack validator, sprite sheet compiler, and anime audio builder
+> **Platform**: Currently supports **macOS Apple Silicon (`aarch64-apple-darwin`)** only.
+
+### One-Command Install (macOS Apple Silicon)
+
+Downloads `v2.1.2`, verifies the extracted `.app` bundle, installs `Gemini Pet.app` to `/Applications` with `ditto`, clears the Ad-hoc signing quarantine attribute, and launches the app:
+
+```bash
+TMP_DIR=$(mktemp -d) && \
+curl -fL "https://github.com/liuye0209/gemini-pet/releases/download/v2.1.2/Gemini-Pet-v2.1.2-macos-arm64.zip" -o "$TMP_DIR/gemini-pet.zip" && \
+ditto -xk "$TMP_DIR/gemini-pet.zip" "$TMP_DIR/out" && \
+APP_PATH=$(find "$TMP_DIR/out" -maxdepth 2 -name "Gemini Pet.app" -print -quit) && \
+[ -d "$APP_PATH" ] && \
+rm -rf "/Applications/Gemini Pet.app" && \
+ditto "$APP_PATH" "/Applications/Gemini Pet.app" && \
+xattr -dr com.apple.quarantine "/Applications/Gemini Pet.app" && \
+rm -rf "$TMP_DIR" && open "/Applications/Gemini Pet.app"
 ```
 
-### Key Engineering Decisions
+> On first launch, grant **Accessibility** permission if prompted so unfocused right-click HUD wake-up works reliably.
 
-1. **Monorepo Separation of Core Logic vs. Native Shell**: Behavior state machines, physics, and audio scheduling live in `packages/core` and can be developed/tested inside `apps/sandbox` (Vite) and `vitest` without launching Tauri, while `apps/desktop/src-tauri` isolates macOS native input hooks and window management.
-2. **Schema-Validated Asset Packs (`validate:pack`)**: Sprite sheets, poses, and audio metadata in `packs/gemini-cat/pet.json` are validated programmatically by `scripts/validate-pack.ts` before packaging to catch broken asset paths or frame mismatches early.
-3. **Overlay Hit-Test & Visibility Gating**: Interaction listeners and hit-testing are explicitly decoupled from visual visibility so hiding the window immediately silences input and audio triggers rather than merely setting opacity to zero.
-4. **Reproducible Offline Asset Pipelines**: Audio synthesis (`scripts/build-anime-audio.py`, targeting a configurable local VOICEVOX endpoint via env vars) and WebP sheet compilation (`scripts/build-spritesheets.py`) are scripted separately from runtime code to keep the shipped bundle slim.
+<details>
+<summary>Manual GUI Installation</summary>
 
-## Quick Start
-
-### End Users (macOS Apple Silicon)
-
-> **Platform Support**: Currently supports **macOS Apple Silicon (`aarch64-apple-darwin`)** only.
-
-1. Download the `v2.1.2` release archive from [GitHub Releases](https://github.com/liuye0209/gemini-pet/releases).
+1. Download `Gemini-Pet-v2.1.2-macos-arm64.zip` from [GitHub Releases](https://github.com/liuye0209/gemini-pet/releases/tag/v2.1.2).
 2. Extract and drag `Gemini Pet.app` into `/Applications`.
-3. Because the bundle uses Ad-hoc signing, remove the macOS quarantine attribute before first launch:
+3. Remove the macOS quarantine attribute (Ad-hoc signed build):
    ```bash
    xattr -dr com.apple.quarantine "/Applications/Gemini Pet.app"
    ```
-4. Launch `Gemini Pet.app` and grant Accessibility permission if prompted so unfocused right-click HUD wake-up works reliably.
+4. Launch `Gemini Pet.app` and allow Accessibility access if prompted.
 
-### Developers (Build & Test from Source)
+</details>
 
-**Prerequisites**: Node.js 20+ (`corepack` with `pnpm@10.28.0`), Rust `stable` (`aarch64-apple-darwin`), Xcode Command Line Tools.
+### Build & Test from Source
+
+**Prerequisites**: Node.js 20+ (`corepack` / `pnpm@10.28.0`), Rust `stable` (`aarch64-apple-darwin`), Xcode Command Line Tools.
 
 ```bash
-# Install dependencies
 corepack pnpm install
+corepack pnpm dev:sandbox     # Fast browser preview via Vite (no Tauri launch)
+corepack pnpm dev:desktop     # Run Tauri v2 desktop app in dev mode
 
-# Preview in browser sandbox
-corepack pnpm dev:sandbox
-
-# Run Tauri desktop app in dev mode
-corepack pnpm dev:desktop
-
-# Validate pet pack schema & assets
-corepack pnpm validate:pack
-
-# Typecheck & unit tests
-corepack pnpm typecheck
-corepack pnpm test
-
-# Run Rust native tests
+# Verification gates
+corepack pnpm validate:pack   # Validate pet.json schema & sprite/audio paths
+corepack pnpm typecheck       # TypeScript typecheck
+corepack pnpm test            # Core Vitest unit & regression suite
 cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
 ```
 
-**Apple Silicon Release Build & Ad-hoc Codesign**:
+<details>
+<summary>Apple Silicon Release Build & Offline Asset Pipelines</summary>
 
 ```bash
 corepack pnpm --filter @gemini-pet/desktop tauri build --target aarch64-apple-darwin
 codesign --force --deep --sign - "apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Gemini Pet.app"
 ```
 
-### Optional Asset Pipeline Scripts
+- `scripts/build-anime-audio.py`: Synthesizes voice lines via local VOICEVOX HTTP API and masters 2D anime SFX with `ffmpeg` (`FFMPEG_BIN` / `GEMINI_PET_TOOLS_DIR`).
+- `scripts/build-spritesheets.py`: Compiles chroma-keyed clips into transparent Retina WebP sprite sheets (`GEMINI_PET_VIDEO_DIR`, `GEMINI_PET_QA_DIR`, `GEMINI_PET_PACK_DIR`).
 
-- `scripts/build-anime-audio.py`: Synthesizes voice lines via a local VOICEVOX HTTP API (configurable default endpoint) and masters 2D anime SFX via `ffmpeg` (override paths with `FFMPEG_BIN` or `GEMINI_PET_TOOLS_DIR`).
-- `scripts/build-spritesheets.py`: Compiles chroma-keyed video clips into transparent Retina WebP sprite sheets (`GEMINI_PET_VIDEO_DIR`, `GEMINI_PET_QA_DIR`, `GEMINI_PET_PACK_DIR`).
+</details>
 
-## Roadmap
+## Architecture
 
-- Add GitHub Actions CI for `typecheck`, `validate:pack`, `vitest`, and `cargo test`.
-- Expand `packages/plugin-sdk` documentation with a minimal third-party behavior pack example.
-- Evaluate multi-monitor screen-edge coordinate transitions on macOS.
+```text
+gemini-pet/
+├── apps/
+│   ├── desktop/        # Tauri v2 shell (WebView + Rust NSWindow & input_hook.rs)
+│   └── sandbox/        # Vite browser sandbox for isolated behavior/UI iteration
+├── packages/
+│   ├── core/           # State machine, physics, audio engine, choreography (Vitest)
+│   ├── plugin-sdk/     # Extension types & SDK contracts
+│   └── ui/             # Starry-Night HUD & overlay controls
+├── packs/gemini-cat/   # Default character pack (WebP sheets, audio, pet.json)
+└── scripts/            # Schema validator, sprite compiler, anime audio pipeline
+```
 
 ## Credits & License
 
-- **Voice Attribution**: Built-in Japanese character voice lines are generated with VOICEVOX and credited per its terms of use: **VOICEVOX:雨晴はう**.
+- **Voice Attribution**: Built-in Japanese character voices are generated via VOICEVOX and credited as **VOICEVOX:雨晴はう**.
 - **Source Code**: [MIT License](./LICENSE) (`Copyright (c) 2026 liuye0209`).
-- **Character Sprite Pack Assets (`packs/gemini-cat/`)**: Licensed separately under `CC-BY-NC-4.0` as declared in `pet.json`.
+- **Character Assets (`packs/gemini-cat/`)**: Licensed separately under `CC-BY-NC-4.0` per `pet.json`.
