@@ -1,116 +1,122 @@
-简体中文 | [English](./README.en.md)
+English | [简体中文](./README.zh-CN.md)
 
 # Gemini Pet
 
-轻量级 macOS 桌面陪伴宠物应用，基于 Tauri v2、TypeScript 与透明 WebP 精灵表构建。
+[![Version](https://img.shields.io/badge/Release-v2.1.2-0F172A?style=flat-square)](https://github.com/liuye0209/gemini-pet/releases)
+[![Platform](https://img.shields.io/badge/macOS-Apple_Silicon-007AFF?style=flat-square&logo=apple&logoColor=white)](https://github.com/liuye0209/gemini-pet/releases)
+[![Stack](https://img.shields.io/badge/Tauri_v2-TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](#architecture--engineering-decisions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-16A34A?style=flat-square)](./LICENSE)
 
-![Gemini Pet 演示](./docs/media/demo.gif)
+A lightweight macOS desktop companion pet built with **Tauri v2**, **TypeScript**, and transparent Retina WebP sprite sheets, engineered for low idle CPU/memory overhead and responsive unfocused desktop interaction.
 
-## 核心特性
+## Demo
 
-- **右键直达常驻星夜控制面板**：通过原生事件监听驱动，即使窗口处于后台失焦状态，右键点击角色也能直接呼出星夜主题 HUD 控制面板，无透明穿透死角，也不会向宿主桌面泄漏系统右键菜单。
-- **动漫风横向转身虚影与跑酷折返**：3/4 步态 Retina 级精灵表叠加横向转身残影过渡；到达屏幕边界后自动触发跑酷折返、边缘探头与待机呼吸动作。
-- **精选 VOICEVOX 日系少女音 + 2D 动漫 SFX 混音**：统一锁定 `VOICEVOX:雨晴はう` 日系少女角色台词，搭配 Python 程序化合成的 2D 动漫音效与 `ffmpeg` 响度母带混音，精简冗余语种资源。
-- **隐藏即静默**：切换隐藏状态后彻底暂停交互检测，避免隐身误触抚摸或意外发声。
-- **极低静置资源占用**：针对透明叠层窗口与动画调度深度降耗，后台常驻几乎无感。
+![Gemini Pet Demo](./docs/media/demo.gif)
 
-## 实测资源占用
+> **Optional additional screenshots to capture**:
+> - [ ] Unfocused right-click Starry-Night HUD control panel over an active desktop app
+> - [ ] Activity Monitor idle CPU / Private Memory snapshot verifying `v2.1.2` resource footprint
 
-测试环境：macOS Apple Silicon，角色处于桌面静置待机状态。
+## Why & Key Features
 
-| 指标 | 优化前 | 当前版本 (`v2.1.2`) |
+Transparent always-on-top desktop pets on macOS commonly suffer from click-through dead zones, high idle GPU/CPU drain, or broken input when unfocused. Gemini Pet addresses those issues directly:
+
+- **Unfocused Right-Click Starry-Night HUD**: Native input hooks open the persistent control panel even when the overlay window is unfocused—avoiding click-through dead zones and stray host desktop context menus.
+- **Anime-Style Turn Trails & Edge Parkour**: 3/4 walk-cycle Retina WebP sprite sheets combined with horizontal turn afterimages, screen-border peeking, and edge parkour rebounds.
+- **Curated Voice & SFX Mastering**: Single curated Japanese voice set (`VOICEVOX:雨晴はう`) mixed with Python-synthesized 2D anime SFX and mastered via `ffmpeg`, with redundant voice clips pruned.
+- **Silent When Hidden**: Hiding the pet cleanly suspends hit-testing and interaction triggers, preventing ghost petting or accidental audio playback.
+- **Measured Low Idle Footprint**: Tuned for always-on-top background execution on Apple Silicon:
+
+| Metric (macOS Apple Silicon, Idle) | Before | Current (`v2.1.2`) |
 | :--- | :--- | :--- |
-| 静置 CPU 占用 | ~5.7% | **1.5% – 2.1%** |
-| 私有内存 (Private Footprint) | — | **~28 MB** |
-| 常驻内存 (RSS) | — | **~112 MB** |
+| Idle CPU | ~5.7% | **1.5% – 2.1%** |
+| Private Memory Footprint | — | **~28 MB** |
+| Resident Memory (RSS) | — | **~112 MB** |
 
-## 安装与首次运行
+## Architecture & Engineering Decisions
 
-> **平台支持**：当前仅支持 **macOS Apple Silicon（M1 / M2 / M3 / M4，`aarch64-apple-darwin`）**。
-
-1. 前往 [GitHub Releases](https://github.com/liuye0209/gemini-pet/releases) 下载 `v2.1.2` 发布包。
-2. 解压后将 `Gemini Pet.app` 拖入 `/Applications` 目录。
-3. 由于安装包采用本地 Ad-hoc 签名，首次启动前请先在终端移除 macOS 隔离属性：
-
-```bash
-xattr -dr com.apple.quarantine "/Applications/Gemini Pet.app"
-```
-
-4. 启动 `Gemini Pet.app`。若系统提示授予「辅助功能（Accessibility）」权限，请按引导放行以确保失焦状态下的全局右键唤醒正常工作。
-
-## 开发者指南
-
-### 仓库结构
+### Repository Layout
 
 ```text
 gemini-pet/
 ├── apps/
-│   ├── desktop/          # Tauri v2 macOS 桌面应用（Web 视图 + src-tauri 原生层）
-│   └── sandbox/          # Vite 浏览器预览沙盒
+│   ├── desktop/          # Tauri v2 macOS desktop app (webview + src-tauri native layer)
+│   └── sandbox/          # Vite browser preview sandbox for fast iteration
 ├── packages/
-│   ├── core/             # 状态机、物理运动、音频引擎与行为编排核心
-│   ├── plugin-sdk/       # 插件扩展类型与接口定义
-│   └── ui/               # 星夜控制面板 HUD 与交互视图
+│   ├── core/             # State machine, physics, audio engine, and behavior choreography
+│   ├── plugin-sdk/       # Plugin extension types and SDK contracts
+│   └── ui/               # Starry-night HUD and interactive UI controls
 ├── packs/
-│   └── gemini-cat/       # 默认角色精灵包（WebP 精灵表、语音资产与 pet.json）
-└── scripts/              # 角色包校验、精灵表编译与动漫语音混音脚本
+│   └── gemini-cat/       # Default pet pack (WebP sprite sheets, voice clips, pet.json)
+└── scripts/              # Pack validator, sprite sheet compiler, and anime audio builder
 ```
 
-### 环境要求
+### Key Engineering Decisions
 
-- Node.js 20+（启用 `corepack` 与 `pnpm@10.28.0`）
-- Rust 工具链（`stable` + `aarch64-apple-darwin` target）
-- Xcode Command Line Tools
+1. **Monorepo Separation of Core Logic vs. Native Shell**: Behavior state machines, physics, and audio scheduling live in `packages/core` and can be developed/tested inside `apps/sandbox` (Vite) and `vitest` without launching Tauri, while `apps/desktop/src-tauri` isolates macOS native input hooks and window management.
+2. **Schema-Validated Asset Packs (`validate:pack`)**: Sprite sheets, poses, and audio metadata in `packs/gemini-cat/pet.json` are validated programmatically by `scripts/validate-pack.ts` before packaging to catch broken asset paths or frame mismatches early.
+3. **Overlay Hit-Test & Visibility Gating**: Interaction listeners and hit-testing are explicitly decoupled from visual visibility so hiding the window immediately silences input and audio triggers rather than merely setting opacity to zero.
+4. **Reproducible Offline Asset Pipelines**: Audio synthesis (`scripts/build-anime-audio.py`, targeting a configurable local VOICEVOX endpoint via env vars) and WebP sheet compilation (`scripts/build-spritesheets.py`) are scripted separately from runtime code to keep the shipped bundle slim.
 
-### 常用命令
+## Quick Start
+
+### End Users (macOS Apple Silicon)
+
+> **Platform Support**: Currently supports **macOS Apple Silicon (`aarch64-apple-darwin`)** only.
+
+1. Download the `v2.1.2` release archive from [GitHub Releases](https://github.com/liuye0209/gemini-pet/releases).
+2. Extract and drag `Gemini Pet.app` into `/Applications`.
+3. Because the bundle uses Ad-hoc signing, remove the macOS quarantine attribute before first launch:
+   ```bash
+   xattr -dr com.apple.quarantine "/Applications/Gemini Pet.app"
+   ```
+4. Launch `Gemini Pet.app` and grant Accessibility permission if prompted so unfocused right-click HUD wake-up works reliably.
+
+### Developers (Build & Test from Source)
+
+**Prerequisites**: Node.js 20+ (`corepack` with `pnpm@10.28.0`), Rust `stable` (`aarch64-apple-darwin`), Xcode Command Line Tools.
 
 ```bash
-# 安装依赖
+# Install dependencies
 corepack pnpm install
 
-# 启动浏览器预览沙盒
+# Preview in browser sandbox
 corepack pnpm dev:sandbox
 
-# 启动桌面端开发模式
+# Run Tauri desktop app in dev mode
 corepack pnpm dev:desktop
 
-# 校验角色包结构与资产完整性
+# Validate pet pack schema & assets
 corepack pnpm validate:pack
 
-# TypeScript 类型检查
+# Typecheck & unit tests
 corepack pnpm typecheck
-
-# 运行 TypeScript 单元测试
 corepack pnpm test
 
-# 运行 Rust 原生层测试
+# Run Rust native tests
 cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
 ```
 
-### Apple Silicon 打包与 Ad-hoc 签名
+**Apple Silicon Release Build & Ad-hoc Codesign**:
 
 ```bash
-# 构建 macOS Apple Silicon .app
 corepack pnpm --filter @gemini-pet/desktop tauri build --target aarch64-apple-darwin
-
-# 对生成的 .app 执行深度 Ad-hoc 重签，避免嵌套组件签名不一致
 codesign --force --deep --sign - "apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Gemini Pet.app"
 ```
 
-### 音频与精灵表脚本（可选）
+### Optional Asset Pipeline Scripts
 
-- `scripts/build-anime-audio.py`：调用本地 VOICEVOX HTTP API（默认 `http://127.0.0.1:50021`）与系统 `ffmpeg` 生成角色台词与 2D 动漫音效混音；可通过 `FFMPEG_BIN` 或 `GEMINI_PET_TOOLS_DIR` 指定工具路径。
-- `scripts/build-spritesheets.py`：将绿幕动画素材编译为透明 Retina WebP 精灵表；可通过 `GEMINI_PET_VIDEO_DIR`、`GEMINI_PET_QA_DIR`、`GEMINI_PET_PACK_DIR` 自定义输入输出目录。
+- `scripts/build-anime-audio.py`: Synthesizes voice lines via a local VOICEVOX HTTP API (configurable default endpoint) and masters 2D anime SFX via `ffmpeg` (override paths with `FFMPEG_BIN` or `GEMINI_PET_TOOLS_DIR`).
+- `scripts/build-spritesheets.py`: Compiles chroma-keyed video clips into transparent Retina WebP sprite sheets (`GEMINI_PET_VIDEO_DIR`, `GEMINI_PET_QA_DIR`, `GEMINI_PET_PACK_DIR`).
 
-## 版权与鸣谢
+## Roadmap
 
-### 语音鸣谢
+- Add GitHub Actions CI for `typecheck`, `validate:pack`, `vitest`, and `cargo test`.
+- Expand `packages/plugin-sdk` documentation with a minimal third-party behavior pack example.
+- Evaluate multi-monitor screen-edge coordinate transitions on macOS.
 
-本项目内置日语角色语音使用以下 VOICEVOX 音源生成，特此按条款署名：
+## Credits & License
 
-> **VOICEVOX:雨晴はう**
-
-### 许可协议
-
-- **源代码**：采用 [MIT License](./LICENSE) 开源（`Copyright (c) 2026 liuye0209`）。
-- **角色精灵包与衍生素材（`packs/gemini-cat/`）**：与源代码独立授权，当前配置标注为 `CC-BY-NC-4.0`。
+- **Voice Attribution**: Built-in Japanese character voice lines are generated with VOICEVOX and credited per its terms of use: **VOICEVOX:雨晴はう**.
+- **Source Code**: [MIT License](./LICENSE) (`Copyright (c) 2026 liuye0209`).
+- **Character Sprite Pack Assets (`packs/gemini-cat/`)**: Licensed separately under `CC-BY-NC-4.0` as declared in `pet.json`.
